@@ -1,0 +1,13 @@
+# Dependências e artefatos de desenvolvimento
+node_modules/
+.edge-profile/
+*.log
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor / IDE
+.vscode/
+.idea/

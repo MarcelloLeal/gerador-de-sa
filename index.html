@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gerador de Situação de Aprendizagem · EP-190</title>
+  <meta name="description" content="Gera o Plano da Situação de Aprendizagem (EP-190) a partir da problemática e do desafio do instrutor, preenchendo o modelo oficial sem perder a formatação.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="assets/css/app.css" rel="stylesheet">
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="container-xxl">
+      <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">EP<strong>190</strong></span>
+          <div>
+            <h1>Gerador de Situação de Aprendizagem</h1>
+            <p>Firjan SENAI · Projeto Integrador · Plano EP-190</p>
+          </div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge rounded-pill badge-soft d-none d-md-inline">
+            <i class="bi bi-file-earmark-spreadsheet me-1"></i>Modelo oficial preservado
+          </span>
+          <button type="button" class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#helpModal">
+            <i class="bi bi-question-circle me-1"></i>Como funciona
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container-xxl py-4 py-lg-5">
+    <div class="row g-4">
+      <div class="col-xl-9">
+
+        <nav class="wizard-steps mb-4" aria-label="Etapas do preenchimento">
+          <button type="button" class="wizard-step is-active" data-step="1" aria-current="step">
+            <span class="wizard-step__num">1</span>
+            <span class="wizard-step__label">Dados do plano</span>
+          </button>
+          <button type="button" class="wizard-step" data-step="2">
+            <span class="wizard-step__num">2</span>
+            <span class="wizard-step__label">Problemática e desafio</span>
+          </button>
+          <button type="button" class="wizard-step" data-step="3">
+            <span class="wizard-step__num">3</span>
+            <span class="wizard-step__label">Gerar com IA</span>
+          </button>
+          <button type="button" class="wizard-step" data-step="4">
+            <span class="wizard-step__num">4</span>
+            <span class="wizard-step__label">Revisar e baixar</span>
+          </button>
+        </nav>
+
+        <!-- ETAPA 1 -->
+        <section class="panel" data-step-panel="1">
+          <div class="panel__head">
+            <span class="panel__eyebrow">Etapa 1</span>
+            <h2>Dados do plano</h2>
+            <p>Essas informações aparecem no cabeçalho do EP-190 e na assinatura do documento.</p>
+          </div>
+          <div class="panel__body">
+            <div class="row g-3 g-lg-4">
+              <div class="col-md-6">
+                <label class="form-label" for="segmento">Segmento <span class="req">*</span></label>
+                <input class="form-control" id="segmento" type="text" maxlength="120" placeholder="Ex.: Indústria" autocomplete="off">
+                <div class="invalid-feedback" data-error-for="segmento"></div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="instrutor">Instrutor(a) <span class="req">*</span></label>
+                <input class="form-control" id="instrutor" type="text" maxlength="120" placeholder="Nome de quem elabora a situação" autocomplete="off">
+                <div class="invalid-feedback" data-error-for="instrutor"></div>
+              </div>
+              <div class="col-md-7">
+                <label class="form-label" for="curso">Curso(s) <span class="req">*</span></label>
+                <input class="form-control" id="curso" type="text" maxlength="160" placeholder="Ex.: Técnico em Mecânica" autocomplete="off">
+                <div class="invalid-feedback" data-error-for="curso"></div>
+              </div>
+              <div class="col-md-5">
+                <label class="form-label" for="dataPlano">Data</label>
+                <input class="form-control" id="dataPlano" type="date">
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="unidadeCurricular">Unidade(s) Curricular(es) <span class="req">*</span></label>
+                <input class="form-control" id="unidadeCurricular" type="text" maxlength="200" placeholder="Ex.: Manutenção de Sistemas Hidráulicos e Pneumáticos" autocomplete="off">
+                <div class="invalid-feedback" data-error-for="unidadeCurricular"></div>
+              </div>
+            </div>
+
+            <details class="details-box mt-4">
+              <summary><i class="bi bi-patch-check me-2"></i>Dados de validação (opcional)</summary>
+              <div class="row g-3 mt-1">
+                <div class="col-md-6">
+                  <label class="form-label" for="responsavelValidacao">Responsável pela validação</label>
+                  <input class="form-control" id="responsavelValidacao" type="text" maxlength="120" placeholder="Especialista técnico ou técnico de educação" autocomplete="off">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="dataValidacao">Data da validação</label>
+                  <input class="form-control" id="dataValidacao" type="date">
+                </div>
+              </div>
+            </details>
+          </div>
+          <div class="panel__foot">
+            <span class="foot-hint"><i class="bi bi-shield-check me-1"></i>Os dados ficam no seu navegador.</span>
+            <button type="button" class="btn btn-primary" data-next="2">Continuar <i class="bi bi-arrow-right ms-1"></i></button>
+          </div>
+        </section>
+
+        <!-- ETAPA 2 -->
+        <section class="panel" data-step-panel="2" hidden>
+          <div class="panel__head">
+            <span class="panel__eyebrow">Etapa 2</span>
+            <h2>Problemática e desafio</h2>
+            <p>Escreva com suas palavras o cenário e o que os alunos devem entregar. A IA desenvolve o restante a partir daqui.</p>
+          </div>
+          <div class="panel__body">
+            <div class="mb-4">
+              <div class="d-flex justify-content-between align-items-end gap-2">
+                <label class="form-label mb-1" for="problematica">Problemática <span class="req">*</span></label>
+                <span class="char-counter" id="problematicaCount">0 / 6.000</span>
+              </div>
+              <textarea class="form-control auto-grow" id="problematica" rows="8" maxlength="6000"
+                placeholder="Descreva o cenário profissional, a empresa ou instituição, o problema observado, os dados disponíveis e o impacto para o negócio. Ex.: uma indústria com paradas recorrentes em uma prensa hidráulica, sem histórico de medições..."></textarea>
+              <div class="form-text">Mínimo de 80 caracteres. Quanto mais contexto (números, restrições, papéis), melhor o resultado.</div>
+              <div class="invalid-feedback" data-error-for="problematica"></div>
+            </div>
+
+            <div class="mb-4">
+              <div class="d-flex justify-content-between align-items-end gap-2">
+                <label class="form-label mb-1" for="desafio">Desafio do aluno <span class="req">*</span></label>
+                <span class="char-counter" id="desafioCount">0 / 4.000</span>
+              </div>
+              <textarea class="form-control auto-grow" id="desafio" rows="7" maxlength="4000"
+                placeholder="O que a equipe deve produzir? Quais restrições e critérios de sucesso? Ex.: elaborar um diagnóstico e um plano de manutenção preventiva, com relatório, memorial de cálculo e apresentação de 15 minutos..."></textarea>
+              <div class="form-text">Mínimo de 40 caracteres. Comece com um verbo de ação.</div>
+              <div class="invalid-feedback" data-error-for="desafio"></div>
+            </div>
+
+            <div class="row g-4">
+              <div class="col-lg-7">
+                <label class="form-label" for="contextoAdicional">Contexto adicional (opcional)</label>
+                <textarea class="form-control auto-grow" id="contextoAdicional" rows="3" maxlength="2000"
+                  placeholder="Público, carga horária, recursos disponíveis, restrições da turma, integração com outras unidades curriculares..."></textarea>
+              </div>
+              <div class="col-lg-5">
+                <label class="form-label" for="estrategia">Estratégia de aprendizagem</label>
+                <select class="form-select" id="estrategia">
+                  <option value="auto" selected>Escolher automaticamente (recomendado)</option>
+                  <option value="Situação-problema">Situação-problema</option>
+                  <option value="Estudo de Caso">Estudo de caso</option>
+                  <option value="Projeto">Projeto</option>
+                  <option value="Pesquisa Aplicada">Pesquisa aplicada</option>
+                </select>
+                <div class="form-text">O EP-190 permite marcar mais de uma estratégia.</div>
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="capacidadesInformadas">Capacidades oficiais da UC (opcional)</label>
+                <textarea class="form-control auto-grow" id="capacidadesInformadas" rows="4" maxlength="2500"
+                  placeholder="Se a unidade curricular já define as capacidades, cole uma por linha. A IA vai usá-las exatamente como estão (até 8)."></textarea>
+                <div class="form-text">Sem essa lista, a IA propõe as capacidades a partir da problemática.</div>
+                <div class="invalid-feedback" data-error-for="capacidadesInformadas"></div>
+              </div>
+            </div>
+          </div>
+          <div class="panel__foot">
+            <button type="button" class="btn btn-outline-secondary" data-prev="1"><i class="bi bi-arrow-left me-1"></i>Voltar</button>
+            <button type="button" class="btn btn-primary" data-next="3">Continuar <i class="bi bi-arrow-right ms-1"></i></button>
+          </div>
+        </section>
+
+        <!-- ETAPA 3 -->
+        <section class="panel" data-step-panel="3" hidden>
+          <div class="panel__head">
+            <span class="panel__eyebrow">Etapa 3</span>
+            <h2>Gerar com IA</h2>
+            <p>A chave é usada apenas neste navegador e enviada diretamente à OpenAI.</p>
+          </div>
+          <div class="panel__body">
+            <div class="row g-4">
+              <div class="col-lg-8">
+                <label class="form-label" for="apiKey">Chave de API da OpenAI <span class="req">*</span></label>
+                <div class="input-group">
+                  <input class="form-control" id="apiKey" type="password" placeholder="sk-..." autocomplete="off" spellcheck="false">
+                  <button class="btn btn-outline-secondary" type="button" id="toggleKey" aria-label="Mostrar ou ocultar a chave">
+                    <i class="bi bi-eye"></i>
+                  </button>
+                </div>
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-2">
+                  <a class="small link-secondary" href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">
+                    <i class="bi bi-box-arrow-up-right me-1"></i>Obter uma chave
+                  </a>
+                  <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="rememberKey">
+                    <label class="form-check-label small" for="rememberKey">Lembrar neste navegador</label>
+                  </div>
+                </div>
+                <div class="invalid-feedback" data-error-for="apiKey"></div>
+              </div>
+              <div class="col-lg-4">
+                <label class="form-label" for="modelo">Modelo</label>
+                <select class="form-select" id="modelo">
+                  <option value="gpt-4o-mini" selected>gpt-4o-mini · econômico</option>
+                  <option value="gpt-4.1-mini">gpt-4.1-mini · equilibrado</option>
+                  <option value="gpt-4o">gpt-4o · consolidado</option>
+                  <option value="gpt-4.1">gpt-4.1 · mais preciso</option>
+                  <option value="gpt-5-mini">gpt-5-mini · raciocínio</option>
+                  <option value="custom">Outro modelo…</option>
+                </select>
+                <input class="form-control mt-2" id="modeloCustom" type="text" placeholder="nome do modelo" aria-label="Nome do modelo" hidden>
+                <div class="invalid-feedback" data-error-for="modeloCustom"></div>
+              </div>
+              <div class="col-12">
+                <label class="form-label d-flex justify-content-between" for="temperatura">
+                  <span>Criatividade</span>
+                  <output id="temperaturaValue" for="temperatura">0,4</output>
+                </label>
+                <input class="form-range" id="temperatura" type="range" min="0" max="1" step="0.1" value="0.4">
+                <div class="form-text" id="temperaturaHint">Valores baixos deixam o texto mais previsível; altos, mais variado.</div>
+              </div>
+            </div>
+
+            <div class="security-note mt-4">
+              <i class="bi bi-shield-lock"></i>
+              <div>
+                <strong>Chave somente neste navegador.</strong>
+                Ela não passa por nenhum servidor nosso e não é gravada, a menos que você marque “Lembrar”.
+                Para uso institucional em página pública, prefira um proxy próprio — nunca publique uma chave compartilhada.
+              </div>
+            </div>
+
+            <div class="mt-4 d-flex flex-wrap gap-2">
+              <button type="button" class="btn btn-primary btn-lg" id="btnGenerate">
+                <i class="bi bi-stars me-1"></i>Gerar situação de aprendizagem
+              </button>
+              <button type="button" class="btn btn-outline-secondary btn-lg" id="btnDemo">
+                <i class="bi bi-lightning-charge me-1"></i>Testar com exemplo
+              </button>
+              <button type="button" class="btn btn-outline-danger btn-lg" id="btnCancel" hidden>
+                <i class="bi bi-x-circle me-1"></i>Cancelar
+              </button>
+            </div>
+
+            <div class="generation-status mt-4" id="generationStatus" hidden aria-live="polite">
+              <div class="d-flex align-items-center gap-2">
+                <span class="spinner-border spinner-border-sm text-primary" role="status" aria-hidden="true"></span>
+                <span id="generationStatusText">Gerando…</span>
+              </div>
+              <div class="progress mt-3" role="progressbar" aria-label="Progresso da geração" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-bar progress-bar-striped progress-bar-animated" id="generationProgress" style="width: 8%"></div>
+              </div>
+              <p class="small text-secondary mt-2 mb-0">Isso costuma levar de 20 a 60 segundos.</p>
+            </div>
+
+            <div class="alert alert-danger mt-4 d-none" id="generationError" role="alert">
+              <div class="d-flex gap-2">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                <div>
+                  <strong id="generationErrorTitle">Não foi possível gerar.</strong>
+                  <div id="generationErrorMessage" class="small mt-1"></div>
+                  <div id="generationErrorDetail" class="small text-secondary mt-1"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="panel__foot">
+            <button type="button" class="btn btn-outline-secondary" data-prev="2"><i class="bi bi-arrow-left me-1"></i>Voltar</button>
+            <span class="foot-hint">Sem a chave? Use “Testar com exemplo”.</span>
+          </div>
+        </section>
+
+        <!-- ETAPA 4 -->
+        <section class="panel panel--review" data-step-panel="4" hidden>
+          <div class="panel__head">
+            <span class="panel__eyebrow">Etapa 4</span>
+            <h2>Revisar e baixar</h2>
+            <p>Confira e ajuste o conteúdo. A planilha é gerada com o modelo oficial, mantendo logotipo, bordas e mesclagens.</p>
+          </div>
+          <div class="panel__body">
+            <div id="reviewNotice"></div>
+
+            <div class="review-summary" id="reviewSummary"></div>
+
+            <div class="review-block">
+              <div class="review-block__head">
+                <h3><i class="bi bi-bullseye"></i>Estratégias marcadas no EP-190</h3>
+                <span class="badge text-bg-light">máximo 2</span>
+              </div>
+              <div class="strategy-grid" id="rvEstrategias"></div>
+            </div>
+
+            <div class="review-block">
+              <div class="review-block__head">
+                <h3><i class="bi bi-journal-text"></i>Contextualização</h3>
+                <span class="badge text-bg-light" id="rvContextualizacaoCount">0 caracteres</span>
+              </div>
+              <textarea class="form-control auto-grow" id="rvContextualizacao" rows="12" aria-label="Contextualização"></textarea>
+            </div>
+
+            <div class="review-block">
+              <div class="review-block__head">
+                <h3><i class="bi bi-flag"></i>Desafio</h3>
+                <span class="badge text-bg-light" id="rvDesafioCount">0 caracteres</span>
+              </div>
+              <textarea class="form-control auto-grow" id="rvDesafio" rows="9" aria-label="Desafio"></textarea>
+            </div>
+
+            <div class="review-block">
+              <div class="review-block__head">
+                <h3><i class="bi bi-list-check"></i>Resultados e entregas</h3>
+                <span class="badge text-bg-light">um item por linha</span>
+              </div>
+              <textarea class="form-control auto-grow" id="rvResultados" rows="7" aria-label="Resultados e entregas esperados"></textarea>
+            </div>
+
+            <div class="review-block">
+              <div class="review-block__head">
+                <h3><i class="bi bi-diagram-3"></i>Capacidades, conhecimentos e critérios</h3>
+                <div class="d-flex align-items-center gap-2">
+                  <span class="badge text-bg-light" id="rvCapacidadesCount">0</span>
+                  <button class="btn btn-sm btn-outline-primary" type="button" id="btnAddCapacidade">
+                    <i class="bi bi-plus-lg me-1"></i>Adicionar
+                  </button>
+                </div>
+              </div>
+              <div class="table-responsive review-table-wrap">
+                <table class="table review-table align-middle">
+                  <thead>
+                    <tr>
+                      <th style="min-width: 230px">Capacidade</th>
+                      <th style="min-width: 240px">Conhecimentos</th>
+                      <th style="min-width: 260px">Critério de avaliação</th>
+                      <th class="text-center" style="width: 72px">Crítico</th>
+                      <th class="text-center" style="width: 86px">Desejável</th>
+                      <th style="width: 44px"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="rvCapacidadesBody"></tbody>
+                </table>
+              </div>
+              <p class="form-text mb-0">As colunas “Crítico” e “Desejável” do EP-190 recebem um X quando marcadas.</p>
+            </div>
+
+            <div class="review-block">
+              <div class="review-block__head">
+                <h3><i class="bi bi-tools"></i>Especificações dos recursos</h3>
+              </div>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label" for="rvMaterial">Material de consumo</label>
+                  <textarea class="form-control auto-grow" id="rvMaterial" rows="2"></textarea>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="rvFerramentas">Ferramentas</label>
+                  <textarea class="form-control auto-grow" id="rvFerramentas" rows="2"></textarea>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="rvEpis">EPIs</label>
+                  <textarea class="form-control auto-grow" id="rvEpis" rows="2"></textarea>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="rvEpcs">EPCs</label>
+                  <textarea class="form-control auto-grow" id="rvEpcs" rows="2"></textarea>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="rvEquipamentos">Equipamentos</label>
+                  <textarea class="form-control auto-grow" id="rvEquipamentos" rows="2"></textarea>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="rvInstrumentos">Instrumentos</label>
+                  <textarea class="form-control auto-grow" id="rvInstrumentos" rows="2"></textarea>
+                </div>
+                <div class="col-12">
+                  <label class="form-label" for="rvBibliografia">Bibliografia</label>
+                  <textarea class="form-control auto-grow" id="rvBibliografia" rows="3"></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="panel__foot panel__foot--sticky">
+            <button type="button" class="btn btn-outline-secondary" data-prev="3"><i class="bi bi-arrow-left me-1"></i>Voltar</button>
+            <div class="d-flex flex-wrap gap-2 ms-auto">
+              <button type="button" class="btn btn-outline-primary" id="btnRegenerate">
+                <i class="bi bi-arrow-repeat me-1"></i>Gerar novamente
+              </button>
+              <button type="button" class="btn btn-success btn-lg" id="btnDownload">
+                <i class="bi bi-download me-1"></i>Baixar planilha .xlsx
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <aside class="col-xl-3">
+        <div class="summary-card sticky-xl-top">
+          <h2 class="summary-card__title"><i class="bi bi-clipboard-data me-2"></i>Resumo do plano</h2>
+          <dl class="summary-list">
+            <dt>Segmento</dt>
+            <dd id="summarySegmento">—</dd>
+            <dt>Curso</dt>
+            <dd id="summaryCurso">—</dd>
+            <dt>Unidade curricular</dt>
+            <dd id="summaryUnidade">—</dd>
+            <dt>Instrutor(a)</dt>
+            <dd id="summaryInstrutor">—</dd>
+          </dl>
+          <hr>
+          <div class="summary-generated" id="summaryGenerated">
+            <span class="summary-generated__label">Conteúdo</span>
+            <p class="mb-0 text-secondary small">Ainda não gerado.</p>
+          </div>
+          <div class="summary-tip mt-3">
+            <i class="bi bi-lightbulb"></i>
+            <p>O texto do instrutor é a base. A IA organiza, completa e alinha ao formato EP-190 — você revisa antes de baixar.</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container-xxl d-flex flex-wrap justify-content-between gap-2">
+      <span>EP-190 · Plano da Situação de Aprendizagem</span>
+      <span>Ferramenta de apoio à elaboração · O conteúdo gerado deve ser revisado pelo instrutor.</span>
+    </div>
+  </footer>
+
+  <!-- Modal de ajuda -->
+  <div class="modal fade" id="helpModal" tabindex="-1" aria-labelledby="helpModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title fs-5" id="helpModalLabel"><i class="bi bi-question-circle me-2"></i>Como o gerador funciona</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+        <div class="modal-body">
+          <ol class="help-steps">
+            <li><strong>Dados do plano.</strong> Segmento, curso, unidade curricular e instrutor vão para o cabeçalho do EP-190.</li>
+            <li><strong>Problemática e desafio.</strong> Você escreve o cenário e o que os alunos devem entregar. Se a UC já tem capacidades definidas, cole a lista.</li>
+            <li><strong>Geração.</strong> A IA devolve contextualização, desafio, entregas, capacidades, conhecimentos, critérios e recursos em JSON estruturado.</li>
+            <li><strong>Revisão.</strong> Tudo é editável. Só depois de revisar você baixa a planilha.</li>
+          </ol>
+          <h3 class="h6 mt-4">O que é preservado na planilha</h3>
+          <p class="small text-secondary">O gerador não recria o arquivo: ele edita apenas as células de conteúdo do modelo original. Logotipo, bordas, cores, mesclagens, alturas de linha e configuração de impressão permanecem.</p>
+          <h3 class="h6 mt-4">Chave de API e privacidade</h3>
+          <p class="small text-secondary mb-0">A chave fica na memória do navegador e é enviada apenas para <code>api.openai.com</code>. Se você marcar “Lembrar”, ela é gravada no <code>localStorage</code> deste navegador. Não use esta página publicada com uma chave compartilhada: qualquer pessoa com acesso ao navegador pode lê-la.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Entendi</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/vendor/jszip.min.js"></script>
+  <script src="assets/js/template-data.js"></script>
+  <script src="assets/js/demo-data.js"></script>
+  <script src="assets/js/openai.js"></script>
+  <script src="assets/js/filler.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
