@@ -17,9 +17,14 @@ Requisitos:
 
 - Navegador moderno (Chrome, Edge, Firefox ou Safari recentes).
 - Internet para carregar Bootstrap/fontes (CDN) e para chamar a API da OpenAI.
-- Uma chave de API da OpenAI com créditos: <https://platform.openai.com/api-keys>.
+- Uma chave de API da OpenAI com créditos: <https://platform.openai.com/api-keys> — **ou** a chave compartilhada configurada no servidor (veja a seção “Chave compartilhada via Netlify Function”).
 
 > Dica: para testar sem gastar créditos, use **“Testar com exemplo”** na etapa 3. O exemplo é fictício e ocupa todos os campos preenchíveis.
+
+Na etapa 3 você escolhe como gerar:
+
+- **Chave do servidor** (padrão quando o site é servido por http/https): usa a chave compartilhada via Netlify Function. Você não digita chave nenhuma.
+- **Minha própria chave**: a chave vai do seu navegador direto para `api.openai.com`.
 
 ### Se preferir servir localmente
 
@@ -76,11 +81,54 @@ As colunas **Crítico** e **Desejável** são estreitas no modelo oficial; por i
 
 ---
 
+## Chave compartilhada via Netlify Function (proxy)
+
+Quando o site está na Netlify, o modo **“chave do servidor”** chama a função em `/api/generate` (`netlify/functions/generate.js`). A chave fica **somente no servidor**, como variável de ambiente, e nunca chega ao navegador.
+
+### Configuração
+
+**Opção A — pelo painel da Netlify (recomendado, sem CLI):**
+
+1. Na Netlify, abra o site: **Site configuration → Environment variables → Add a variable**.
+2. Adicione:
+   - `OPENAI_API_KEY` = `sk-...` (escopo **Functions**, contexto **Production**)
+   - opcionais: `RATE_LIMIT_MAX` = `10`, `RATE_LIMIT_WINDOW_MS` = `300000`
+3. Salve e faça um **novo deploy** (as variáveis só valem após um novo deploy).
+
+**Opção B — pela CLI:**
+
+```powershell
+npm install -g netlify-cli
+netlify login
+netlify link            # escolhe o site
+netlify env:set OPENAI_API_KEY          # sem valor → pede de forma segura
+# opcionais:
+netlify env:set RATE_LIMIT_MAX 10
+netlify env:set RATE_LIMIT_WINDOW_MS 300000
+```
+
+### Proteções embutidas (não há senha de acesso)
+
+Como a função é pública, ela impõe por conta própria:
+
+1. **Rate limit por IP** — padrão 10 requisições a cada 5 minutos.
+2. **Anti-CSRF** — aceita apenas chamadas da mesma origem (bloqueia outros sites de usarem a sua função).
+3. **Saída fixa** — sempre gera no schema do EP-190, nunca texto arbitrário.
+4. **Whitelist de modelos** e **limite de tamanho da entrada**.
+
+> ⚠️ **Importante:** sem senha, qualquer pessoa com o link ainda pode gerar conteúdo usando a sua cota. O rate limit reduz o risco, mas não o elimina. Se o público for restrito, considere adicionar senha/autenticação.
+
+### Ajuste de modelos permitidos
+
+Edite a lista `ALLOWED_MODELS` em `netlify/functions/generate.js` para liberar/remover modelos.
+
+---
+
 ## Chave de API e privacidade
 
-- A chave é enviada **do seu navegador direto para `api.openai.com`**. Não existe backend deste app.
-- Por padrão ela fica apenas na memória da página. Se você marcar **“Lembrar neste navegador”**, ela é gravada em `localStorage` em texto puro.
-- **Nunca publique esta página com uma chave compartilhada.** Qualquer pessoa com acesso ao navegador (ou ao código) consegue lê-la. Para uso institucional em servidor público, coloque um proxy/backend autenticado entre o navegador e a OpenAI.
+- **Modo servidor:** a chave fica em `process.env.OPENAI_API_KEY` na Netlify (criptografada, escopo Functions) e nunca é enviada ao navegador.
+- **Modo chave própria:** a chave vai **do navegador direto para `api.openai.com`** e, por padrão, fica só na memória da página. Se você marcar **“Lembrar neste navegador”**, ela é gravada em `localStorage` em texto puro.
+- **Nunca publique a página em modo “chave própria” com uma chave compartilhada no código.** Para isso existe o modo servidor.
 - Use uma chave de projeto com limite de gastos e revogue-a se necessário.
 - Os textos digitados são enviados à OpenAI. Não cole dados pessoais, sensíveis ou confidenciais de alunos/empresas.
 
@@ -117,11 +165,14 @@ assets/
   js/template-data.js          modelo EP-190 em base64 (gerado)
   js/demo-data.js              conteúdo fictício de demonstração
   vendor/jszip.min.js          JSZip 3.10.1 (MIT)
+netlify/
+  functions/generate.js        proxy da chave (Netlify Function)
 template/EP-190-modelo.xlsx    cópia do modelo original
 exemplo/EP-190-exemplo-preenchido.xlsx
 tools/
   build_template_data.py       regenera o base64 do modelo
   verify_output.py             confere o exemplo gerado contra o original
+netlify.toml                   config de deploy (publish, headers, redirect)
 README.md
 ```
 
@@ -155,8 +206,10 @@ Se novas células forem necessárias, ajuste os mapeamentos em `assets/js/filler
 | Sintoma | Causa provável | O que fazer |
 |---|---|---|
 | “Chave inválida” (401) | chave errada/revogada | gere outra em platform.openai.com |
-| “Limite de uso” (429) | cota/créditos | confira o plano e o saldo |
+| “Limite de uso” (429) | cota/créditos (ou rate limit do servidor) | confira o plano/saldo; se for o proxy, aguarde a janela de rate limit |
 | “Modelo não encontrado” (404) | modelo indisponível na conta | escolha outro modelo ou informe o nome correto |
+| “A chave do servidor não é válida” (502) | `OPENAI_API_KEY` errada/revogada | atualize `netlify env:set OPENAI_API_KEY` |
+| “A chave do servidor não está configurada” (500) | variável não definida | rode `netlify env:set OPENAI_API_KEY` e faça novo deploy |
 | “Falha de conexão” | rede, proxy, extensão bloqueando | teste em outra rede/aba anônima; confirme acesso a `api.openai.com` |
 | Página sem estilo | CDN bloqueado | baixe Bootstrap e sirva localmente, ajustando os `<link>` |
 | Planilha “corrompida” | modelo alterado/edição manual | restaure `template/EP-190-modelo.xlsx`, regenere o base64 e teste novamente |

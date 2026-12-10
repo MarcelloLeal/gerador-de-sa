@@ -400,8 +400,71 @@
     return normalizeSa(parsed, input);
   }
 
+  /* ------------------------------------------------------------------ */
+  /* Modo proxy (Netlify Function)                                      */
+  /* ------------------------------------------------------------------ */
+
+  const PROXY_PATH = "/api/generate";
+
+  function isProxyAvailable() {
+    if (typeof window === "undefined" || !window.location) return false;
+    // Só tenta o proxy quando servido por http(s) (Netlify ou `netlify dev`),
+    // nunca ao abrir o index.html via file://.
+    return /^https?:$/.test(window.location.protocol);
+  }
+
+  async function generateViaProxy(options) {
+    const input = options.input;
+    const controller = new AbortController();
+    const timeout = setTimeout(function () {
+      controller.abort();
+    }, 150000);
+
+    const abortListener = function () {
+      controller.abort();
+    };
+    if (options.signal) options.signal.addEventListener("abort", abortListener);
+
+    try {
+      if (options.onProgress) options.onProgress("Enviando ao servidor…");
+      const response = await fetch(PROXY_PATH, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: String(options.model || "gpt-4o-mini").trim(),
+          temperature: typeof options.temperature === "number" ? options.temperature : 0.4,
+          input: input,
+        }),
+        signal: controller.signal,
+      });
+
+      const raw = await response.text();
+      let data = null;
+      try {
+        data = JSON.parse(raw);
+      } catch (_) {
+        data = null;
+      }
+
+      if (!response.ok || !data || data.error) {
+        const serverError = (data && data.error) || {};
+        throw new AIError(
+          serverError.message || "Falha no servidor (HTTP " + response.status + ").",
+          { status: response.status, detail: serverError.detail }
+        );
+      }
+
+      return { sa: data.sa, warnings: data.warnings || [] };
+    } finally {
+      clearTimeout(timeout);
+      if (options.signal) options.signal.removeEventListener("abort", abortListener);
+    }
+  }
+
   root.EP190AI = {
     generate: generate,
+    generateViaProxy: generateViaProxy,
+    isProxyAvailable: isProxyAvailable,
     STRATEGIES: STRATEGIES,
     AIError: AIError,
     _schema: SA_SCHEMA,

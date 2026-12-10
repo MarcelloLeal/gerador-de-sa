@@ -182,11 +182,34 @@
           <div class="panel__head">
             <span class="panel__eyebrow">Etapa 3</span>
             <h2>Gerar com IA</h2>
-            <p>A chave é usada apenas neste navegador e enviada diretamente à OpenAI.</p>
+            <p>Use a chave compartilhada do servidor ou a sua própria chave da OpenAI.</p>
           </div>
           <div class="panel__body">
+            <fieldset class="key-mode mb-4">
+              <legend class="key-mode__legend">Como gerar</legend>
+              <div class="key-mode-option">
+                <input class="form-check-input" type="radio" name="keyMode" id="keyModeServer" value="server" checked>
+                <label class="form-check-label" for="keyModeServer">
+                  <strong>Chave do servidor</strong>
+                  <span class="d-block">A chave fica na Netlify; você não precisa digitar nada.</span>
+                </label>
+              </div>
+              <div class="key-mode-option">
+                <input class="form-check-input" type="radio" name="keyMode" id="keyModeOwn" value="own">
+                <label class="form-check-label" for="keyModeOwn">
+                  <strong>Minha própria chave</strong>
+                  <span class="d-block">A chave vai do seu navegador direto para a OpenAI.</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="server-mode-note mb-4" id="serverModeNote" hidden>
+              <i class="bi bi-server"></i>
+              <span>Você usará a chave compartilhada configurada no servidor. O uso é limitado por segurança (rate limit).</span>
+            </div>
+
             <div class="row g-4">
-              <div class="col-lg-8">
+              <div class="col-lg-8" id="ownKeySection">
                 <label class="form-label" for="apiKey">Chave de API da OpenAI <span class="req">*</span></label>
                 <div class="input-group">
                   <input class="form-control" id="apiKey" type="password" placeholder="sk-..." autocomplete="off" spellcheck="false">
@@ -230,11 +253,7 @@
 
             <div class="security-note mt-4">
               <i class="bi bi-shield-lock"></i>
-              <div>
-                <strong>Chave somente neste navegador.</strong>
-                Ela não passa por nenhum servidor nosso e não é gravada, a menos que você marque “Lembrar”.
-                Para uso institucional em página pública, prefira um proxy próprio — nunca publique uma chave compartilhada.
-              </div>
+              <div id="securityNoteText"></div>
             </div>
 
             <div class="mt-4 d-flex flex-wrap gap-2">
@@ -452,7 +471,7 @@
           <h3 class="h6 mt-4">O que é preservado na planilha</h3>
           <p class="small text-secondary">O gerador não recria o arquivo: ele edita apenas as células de conteúdo do modelo original. Logotipo, bordas, cores, mesclagens, alturas de linha e configuração de impressão permanecem.</p>
           <h3 class="h6 mt-4">Chave de API e privacidade</h3>
-          <p class="small text-secondary mb-0">A chave fica na memória do navegador e é enviada apenas para <code>api.openai.com</code>. Se você marcar “Lembrar”, ela é gravada no <code>localStorage</code> deste navegador. Não use esta página publicada com uma chave compartilhada: qualquer pessoa com acesso ao navegador pode lê-la.</p>
+          <p class="small text-secondary mb-0">Você pode gerar de duas formas. Em <strong>“chave do servidor”</strong>, a chave fica como variável de ambiente na Netlify (<code>OPENAI_API_KEY</code>) e nunca chega ao navegador. Em <strong>“minha própria chave”</strong>, a chave fica na memória do navegador e é enviada apenas para <code>api.openai.com</code>; se você marcar “Lembrar”, ela é gravada no <code>localStorage</code> deste navegador.</p>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Entendi</button>

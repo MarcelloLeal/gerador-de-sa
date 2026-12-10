@@ -49,6 +49,8 @@
       "rvInstrumentos", "rvBibliografia", "btnDownload", "btnRegenerate",
       "summarySegmento", "summaryCurso", "summaryUnidade", "summaryInstrutor",
       "summaryGenerated", "problematicaCount", "desafioCount",
+      "keyModeServer", "keyModeOwn", "ownKeySection", "serverModeNote",
+      "securityNoteText",
     ].forEach(function (id) {
       els[id] = document.getElementById(id);
     });
@@ -61,8 +63,10 @@
     els.dataPlano.value = todayIso();
     restoreDraft();
     restoreKey();
+    initKeyMode();
     bindEvents();
     updateModelUI();
+    updateKeyModeUI();
     updateCounters();
     updateSummary();
     growAll();
@@ -147,16 +151,18 @@
     }
 
     if (step === 3) {
-      var key = els.apiKey.value.trim();
-      if (!key) {
-        setInvalid("apiKey", "Informe sua chave de API da OpenAI.");
-        return false;
+      if (getKeyMode() === "own") {
+        var key = els.apiKey.value.trim();
+        if (!key) {
+          setInvalid("apiKey", "Informe sua chave de API da OpenAI.");
+          return false;
+        }
+        if (!/^sk-[A-Za-z0-9_\-]+$/.test(key) || key.length < 20) {
+          setInvalid("apiKey", "A chave parece inválida. Ela começa com “sk-” e tem mais de 20 caracteres.");
+          return false;
+        }
+        clearInvalid("apiKey");
       }
-      if (!/^sk-[A-Za-z0-9_\-]+$/.test(key) || key.length < 20) {
-        setInvalid("apiKey", "A chave parece inválida. Ela começa com “sk-” e tem mais de 20 caracteres.");
-        return false;
-      }
-      clearInvalid("apiKey");
       if (els.modelo.value === "custom" && !els.modeloCustom.value.trim()) {
         setInvalid("modeloCustom", "Informe o nome do modelo.");
         return false;
@@ -281,6 +287,15 @@
       }
     });
 
+    els.keyModeServer.addEventListener("change", function () {
+      updateKeyModeUI();
+      scheduleDraftSave();
+    });
+    els.keyModeOwn.addEventListener("change", function () {
+      updateKeyModeUI();
+      scheduleDraftSave();
+    });
+
     els.btnGenerate.addEventListener("click", function () {
       generate(false);
     });
@@ -378,6 +393,41 @@
     updateTemperatureLabel();
   }
 
+  function initKeyMode() {
+    var proxyAvailable = window.EP190AI.isProxyAvailable();
+    var saved = null;
+    try {
+      var draft = JSON.parse(localStorage.getItem(STORAGE_DRAFT) || "{}");
+      saved = draft.keyMode;
+    } catch (_) {
+      saved = null;
+    }
+    var mode = saved === "own" ? "own" : saved === "server" ? "server" : proxyAvailable ? "server" : "own";
+    els.keyModeServer.checked = mode === "server";
+    els.keyModeOwn.checked = mode === "own";
+  }
+
+  function getKeyMode() {
+    return els.keyModeOwn.checked ? "own" : "server";
+  }
+
+  function updateKeyModeUI() {
+    var server = getKeyMode() === "server";
+    els.ownKeySection.hidden = server;
+    els.serverModeNote.hidden = !server;
+    if (server) {
+      els.securityNoteText.innerHTML =
+        "<strong>Chave usada no servidor (Netlify).</strong> " +
+        "Sua chave pessoal não é usada. O conteúdo é gerado pela chave compartilhada " +
+        "configurada como OPENAI_API_KEY, com limite de uso por segurança.";
+    } else {
+      els.securityNoteText.innerHTML =
+        "<strong>Chave somente neste navegador.</strong> " +
+        "Ela não passa por nenhum servidor nosso e não é gravada, a menos que você marque “Lembrar”. " +
+        "Para uso institucional em página pública, prefira a chave do servidor.";
+    }
+  }
+
   /* ------------------------------------------------------------------ */
   /* Geração                                                            */
   /* ------------------------------------------------------------------ */
@@ -405,25 +455,35 @@
         await delay(700);
         result = { sa: clone(window.EP190_DEMO.sa), warnings: [] };
       } else {
-        if (els.rememberKey.checked) storeKey(els.apiKey.value.trim());
+        if (getKeyMode() === "own" && els.rememberKey.checked) storeKey(els.apiKey.value.trim());
         startProgress(false);
-        result = await window.EP190AI.generate({
-          apiKey: els.apiKey.value.trim(),
-          model: getModel(),
-          temperature: Number(els.temperatura.value),
-          input: {
-            segmento: els.segmento.value.trim(),
-            curso: els.curso.value.trim(),
-            unidadeCurricular: els.unidadeCurricular.value.trim(),
-            instrutor: els.instrutor.value.trim(),
-            problematica: els.problematica.value.trim(),
-            desafio: els.desafio.value.trim(),
-            contextoAdicional: els.contextoAdicional.value.trim(),
-            capacidadesInformadas: els.capacidadesInformadas.value.trim(),
-            estrategia: els.estrategia.value,
-          },
-          signal: state.controller.signal,
-        });
+        var input = {
+          segmento: els.segmento.value.trim(),
+          curso: els.curso.value.trim(),
+          unidadeCurricular: els.unidadeCurricular.value.trim(),
+          instrutor: els.instrutor.value.trim(),
+          problematica: els.problematica.value.trim(),
+          desafio: els.desafio.value.trim(),
+          contextoAdicional: els.contextoAdicional.value.trim(),
+          capacidadesInformadas: els.capacidadesInformadas.value.trim(),
+          estrategia: els.estrategia.value,
+        };
+        if (getKeyMode() === "server") {
+          result = await window.EP190AI.generateViaProxy({
+            model: getModel(),
+            temperature: Number(els.temperatura.value),
+            input: input,
+            signal: state.controller.signal,
+          });
+        } else {
+          result = await window.EP190AI.generate({
+            apiKey: els.apiKey.value.trim(),
+            model: getModel(),
+            temperature: Number(els.temperatura.value),
+            input: input,
+            signal: state.controller.signal,
+          });
+        }
       }
 
       state.sa = result.sa;
@@ -806,6 +866,7 @@
       ].forEach(function (id) {
         draft[id] = els[id].value;
       });
+      draft.keyMode = getKeyMode();
       localStorage.setItem(STORAGE_DRAFT, JSON.stringify(draft));
     } catch (_) {
       /* localStorage indisponível (modo privado) — ignora */

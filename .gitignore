@@ -3,6 +3,11 @@ node_modules/
 .edge-profile/
 *.log
 
+# Segredos e estado local da Netlify
+.env
+.env.*
+.netlify/
+
 # Sistema operacional
 .DS_Store
 Thumbs.db
