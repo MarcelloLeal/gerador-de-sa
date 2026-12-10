@@ -345,6 +345,15 @@
     els.rvCapacidadesBody.addEventListener("input", function (event) {
       if (event.target.matches("textarea")) grow(event.target);
     });
+
+    // Crítico e Desejável são mutuamente exclusivos por capacidade.
+    els.rvCapacidadesBody.addEventListener("change", function (event) {
+      var checkbox = event.target;
+      if (!checkbox.matches(".js-crit, .js-desej") || !checkbox.checked) return;
+      var row = checkbox.closest("tr");
+      var other = row.querySelector(checkbox.matches(".js-crit") ? ".js-desej" : ".js-crit");
+      if (other) other.checked = false;
+    });
   }
 
   /* ------------------------------------------------------------------ */
@@ -729,12 +738,15 @@
 
     var capacidades = [];
     els.rvCapacidadesBody.querySelectorAll("tr").forEach(function (row) {
+      var critico = row.querySelector(".js-crit").checked;
+      var desejavel = row.querySelector(".js-desej").checked;
+      if (critico && desejavel) desejavel = false; // mutuamente exclusivos
       var capability = {
         capacidade: row.querySelector(".js-cap").value.trim(),
         conhecimentos: row.querySelector(".js-con").value.trim(),
         criterio: row.querySelector(".js-cri").value.trim(),
-        critico: row.querySelector(".js-crit").checked,
-        desejavel: row.querySelector(".js-desej").checked,
+        critico: critico,
+        desejavel: desejavel,
       };
       if (!capability.capacidade && !capability.conhecimentos && !capability.criterio) return;
       if (!capability.capacidade) throw new Error("Toda capacidade precisa de uma descrição.");

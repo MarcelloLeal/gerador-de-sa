@@ -39,7 +39,7 @@
     "- Formulação: verbo no infinitivo + objeto + condição/critério, descrevendo desempenho observável.",
     "- Para cada capacidade, informe de 3 a 6 conhecimentos, separados por quebra de linha, sem numeração.",
     "- Critério: descrição verificável, com parâmetro qualitativo e/ou quantitativo, evidência esperada e limite de tolerância quando fizer sentido.",
-    "- Classifique cada critério como crítico (obrigatório) e/ou desejável (excelência). Os dois campos podem ser verdadeiros ao mesmo tempo.",
+    "- Classifique cada critério como crítico (obrigatório) OU desejável (excelência), exclusivamente. Nunca marque os dois ao mesmo tempo; use exatamente um.",
     "",
     "RECURSOS",
     "- Listas curtas e específicas, separadas por quebra de linha ou vírgula.",
@@ -90,8 +90,8 @@
             capacidade: { type: "string" },
             conhecimentos: { type: "string", description: "Tópicos separados por quebra de linha." },
             criterio: { type: "string", description: "Critério de avaliação verificável." },
-            critico: { type: "boolean" },
-            desejavel: { type: "boolean" },
+            critico: { type: "boolean", description: "Verdadeiro apenas se o critério for crítico (mutuamente exclusivo com desejavel)." },
+            desejavel: { type: "boolean", description: "Verdadeiro apenas se o critério for desejável (mutuamente exclusivo com critico)." },
           },
         },
       },
@@ -317,6 +317,18 @@
       if (rawCapacidades.length > 8) {
         warnings.push("Foram mantidas apenas as oito primeiras capacidades (limite do modelo).");
       }
+    }
+    // Crítico e Desejável são mutuamente exclusivos; se a IA marcar os dois,
+    // mantém apenas o crítico.
+    var exclusivoConflito = false;
+    sa.capacidades.forEach(function (capability) {
+      if (capability.critico && capability.desejavel) {
+        capability.desejavel = false;
+        exclusivoConflito = true;
+      }
+    });
+    if (exclusivoConflito) {
+      warnings.push('Havia critérios marcados como críticos e desejáveis ao mesmo tempo; foi mantida apenas a classificação "crítico".');
     }
     if (sa.capacidades.length === 0) {
       throw new AIError("A IA não retornou capacidades. Gere novamente ou ajuste a problemática.");

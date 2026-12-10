@@ -38,7 +38,7 @@ window.EP190_DEMO = {
         criterio:
           "A interpretação deve localizar corretamente todos os componentes solicitados no esquema e explicar a função de cada um no circuito, com no máximo um erro de identificação.",
         critico: true,
-        desejavel: true,
+        desejavel: false,
       },
       {
         capacidade:
@@ -57,7 +57,7 @@ window.EP190_DEMO = {
           "Tipos e estratégias de manutenção\nPlanos de manutenção e ordens de serviço\nIndicadores de manutenção (MTBF, MTTR e disponibilidade)\nGestão de peças e insumos",
         criterio:
           "O plano deve cobrir os componentes críticos identificados no diagnóstico, com periodicidade justificada e responsáveis definidos, e ser executável com os recursos disponíveis.",
-        critico: true,
+        critico: false,
         desejavel: true,
       },
       {
