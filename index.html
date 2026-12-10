@@ -182,78 +182,21 @@
           <div class="panel__head">
             <span class="panel__eyebrow">Etapa 3</span>
             <h2>Gerar com IA</h2>
-            <p>Use a chave compartilhada do servidor ou a sua própria chave da OpenAI.</p>
+            <p>A geração usa a chave compartilhada do servidor, com o modelo gpt-4o-mini já definido.</p>
           </div>
           <div class="panel__body">
-            <fieldset class="key-mode mb-4">
-              <legend class="key-mode__legend">Como gerar</legend>
-              <div class="key-mode-option">
-                <input class="form-check-input" type="radio" name="keyMode" id="keyModeServer" value="server" checked>
-                <label class="form-check-label" for="keyModeServer">
-                  <strong>Chave do servidor</strong>
-                  <span class="d-block">A chave fica na Netlify; você não precisa digitar nada.</span>
-                </label>
-              </div>
-              <div class="key-mode-option">
-                <input class="form-check-input" type="radio" name="keyMode" id="keyModeOwn" value="own">
-                <label class="form-check-label" for="keyModeOwn">
-                  <strong>Minha própria chave</strong>
-                  <span class="d-block">A chave vai do seu navegador direto para a OpenAI.</span>
-                </label>
-              </div>
-            </fieldset>
-
-            <div class="server-mode-note mb-4" id="serverModeNote" hidden>
-              <i class="bi bi-server"></i>
-              <span>Você usará a chave compartilhada configurada no servidor. O uso é limitado por segurança (rate limit).</span>
-            </div>
-
-            <div class="row g-4">
-              <div class="col-lg-8" id="ownKeySection">
-                <label class="form-label" for="apiKey">Chave de API da OpenAI <span class="req">*</span></label>
-                <div class="input-group">
-                  <input class="form-control" id="apiKey" type="password" placeholder="sk-..." autocomplete="off" spellcheck="false">
-                  <button class="btn btn-outline-secondary" type="button" id="toggleKey" aria-label="Mostrar ou ocultar a chave">
-                    <i class="bi bi-eye"></i>
-                  </button>
-                </div>
-                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-2">
-                  <a class="small link-secondary" href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">
-                    <i class="bi bi-box-arrow-up-right me-1"></i>Obter uma chave
-                  </a>
-                  <div class="form-check form-switch">
-                    <input class="form-check-input" type="checkbox" id="rememberKey">
-                    <label class="form-check-label small" for="rememberKey">Lembrar neste navegador</label>
-                  </div>
-                </div>
-                <div class="invalid-feedback" data-error-for="apiKey"></div>
-              </div>
-              <div class="col-lg-4">
-                <label class="form-label" for="modelo">Modelo</label>
-                <select class="form-select" id="modelo">
-                  <option value="gpt-4o-mini" selected>gpt-4o-mini · econômico</option>
-                  <option value="gpt-4.1-mini">gpt-4.1-mini · equilibrado</option>
-                  <option value="gpt-4o">gpt-4o · consolidado</option>
-                  <option value="gpt-4.1">gpt-4.1 · mais preciso</option>
-                  <option value="gpt-5-mini">gpt-5-mini · raciocínio</option>
-                  <option value="custom">Outro modelo…</option>
-                </select>
-                <input class="form-control mt-2" id="modeloCustom" type="text" placeholder="nome do modelo" aria-label="Nome do modelo" hidden>
-                <div class="invalid-feedback" data-error-for="modeloCustom"></div>
-              </div>
-              <div class="col-12">
-                <label class="form-label d-flex justify-content-between" for="temperatura">
-                  <span>Criatividade</span>
-                  <output id="temperaturaValue" for="temperatura">0,4</output>
-                </label>
-                <input class="form-range" id="temperatura" type="range" min="0" max="1" step="0.1" value="0.4">
-                <div class="form-text" id="temperaturaHint">Valores baixos deixam o texto mais previsível; altos, mais variado.</div>
-              </div>
-            </div>
-
-            <div class="security-note mt-4">
+            <div class="server-mode-note mb-4">
               <i class="bi bi-shield-lock"></i>
-              <div id="securityNoteText"></div>
+              <span>A chave fica configurada no servidor e o modelo é fixo (<strong>gpt-4o-mini</strong>) — você não precisa informar nada.</span>
+            </div>
+
+            <div>
+              <label class="form-label d-flex justify-content-between" for="temperatura">
+                <span>Criatividade</span>
+                <output id="temperaturaValue" for="temperatura">0,4</output>
+              </label>
+              <input class="form-range" id="temperatura" type="range" min="0" max="1" step="0.1" value="0.4">
+              <div class="form-text" id="temperaturaHint">Valores baixos deixam o texto mais previsível; altos, mais variado.</div>
             </div>
 
             <div class="mt-4 d-flex flex-wrap gap-2">
@@ -292,7 +235,7 @@
           </div>
           <div class="panel__foot">
             <button type="button" class="btn btn-outline-secondary" data-prev="2"><i class="bi bi-arrow-left me-1"></i>Voltar</button>
-            <span class="foot-hint">Sem a chave? Use “Testar com exemplo”.</span>
+            <span class="foot-hint">Quer só conhecer o resultado? Use “Testar com exemplo”.</span>
           </div>
         </section>
 
@@ -471,7 +414,7 @@
           <h3 class="h6 mt-4">O que é preservado na planilha</h3>
           <p class="small text-secondary">O gerador não recria o arquivo: ele edita apenas as células de conteúdo do modelo original. Logotipo, bordas, cores, mesclagens, alturas de linha e configuração de impressão permanecem.</p>
           <h3 class="h6 mt-4">Chave de API e privacidade</h3>
-          <p class="small text-secondary mb-0">Você pode gerar de duas formas. Em <strong>“chave do servidor”</strong>, a chave fica como variável de ambiente na Netlify (<code>OPENAI_API_KEY</code>) e nunca chega ao navegador. Em <strong>“minha própria chave”</strong>, a chave fica na memória do navegador e é enviada apenas para <code>api.openai.com</code>; se você marcar “Lembrar”, ela é gravada no <code>localStorage</code> deste navegador.</p>
+          <p class="small text-secondary mb-0">A geração usa a chave compartilhada configurada como variável de ambiente na Netlify (<code>OPENAI_API_KEY</code>), que nunca chega ao navegador. O modelo é fixo (<code>gpt-4o-mini</code>) e não fica visível nem editável. Os textos digitados são enviados à OpenAI; não cole dados pessoais ou confidenciais.</p>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Entendi</button>

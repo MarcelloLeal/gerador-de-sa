@@ -3,8 +3,6 @@
   "use strict";
 
   var STORAGE_DRAFT = "ep190.draft.v2";
-  var STORAGE_KEY = "ep190.apiKey";
-  var STORAGE_REMEMBER = "ep190.rememberKey";
   var MAX_CAPACIDADES = 8;
 
   var state = {
@@ -37,8 +35,7 @@
     [
       "segmento", "curso", "unidadeCurricular", "instrutor", "dataPlano",
       "responsavelValidacao", "dataValidacao", "problematica", "desafio",
-      "contextoAdicional", "capacidadesInformadas", "estrategia", "apiKey",
-      "rememberKey", "toggleKey", "modelo", "modeloCustom", "temperatura",
+      "contextoAdicional", "capacidadesInformadas", "estrategia", "temperatura",
       "temperaturaValue", "temperaturaHint", "btnGenerate", "btnDemo",
       "btnCancel", "generationStatus", "generationStatusText", "generationProgress",
       "generationError", "generationErrorTitle", "generationErrorMessage",
@@ -49,8 +46,6 @@
       "rvInstrumentos", "rvBibliografia", "btnDownload", "btnRegenerate",
       "summarySegmento", "summaryCurso", "summaryUnidade", "summaryInstrutor",
       "summaryGenerated", "problematicaCount", "desafioCount",
-      "keyModeServer", "keyModeOwn", "ownKeySection", "serverModeNote",
-      "securityNoteText",
     ].forEach(function (id) {
       els[id] = document.getElementById(id);
     });
@@ -62,11 +57,8 @@
 
     els.dataPlano.value = todayIso();
     restoreDraft();
-    restoreKey();
-    initKeyMode();
     bindEvents();
-    updateModelUI();
-    updateKeyModeUI();
+    updateTemperatureLabel();
     updateCounters();
     updateSummary();
     growAll();
@@ -151,23 +143,7 @@
     }
 
     if (step === 3) {
-      if (getKeyMode() === "own") {
-        var key = els.apiKey.value.trim();
-        if (!key) {
-          setInvalid("apiKey", "Informe sua chave de API da OpenAI.");
-          return false;
-        }
-        if (!/^sk-[A-Za-z0-9_\-]+$/.test(key) || key.length < 20) {
-          setInvalid("apiKey", "A chave parece inválida. Ela começa com “sk-” e tem mais de 20 caracteres.");
-          return false;
-        }
-        clearInvalid("apiKey");
-      }
-      if (els.modelo.value === "custom" && !els.modeloCustom.value.trim()) {
-        setInvalid("modeloCustom", "Informe o nome do modelo.");
-        return false;
-      }
-      clearInvalid("modeloCustom");
+      // Chave e modelo são fixos no servidor; não há campos para validar.
       return true;
     }
 
@@ -235,8 +211,7 @@
     var draftFields = [
       "segmento", "curso", "unidadeCurricular", "instrutor", "dataPlano",
       "responsavelValidacao", "dataValidacao", "problematica", "desafio",
-      "contextoAdicional", "capacidadesInformadas", "estrategia", "modelo",
-      "modeloCustom", "temperatura",
+      "contextoAdicional", "capacidadesInformadas", "estrategia", "temperatura",
     ];
     draftFields.forEach(function (id) {
       var element = els[id];
@@ -260,40 +235,8 @@
       grow(els.desafio);
     });
 
-    els.modelo.addEventListener("change", function () {
-      updateModelUI();
-      scheduleDraftSave();
-    });
-    els.modeloCustom.addEventListener("input", function () {
-      updateModelUI();
-      scheduleDraftSave();
-    });
     els.temperatura.addEventListener("input", function () {
       updateTemperatureLabel();
-    });
-
-    els.toggleKey.addEventListener("click", function () {
-      var visible = els.apiKey.type === "text";
-      els.apiKey.type = visible ? "password" : "text";
-      els.toggleKey.innerHTML = '<i class="bi ' + (visible ? "bi-eye" : "bi-eye-slash") + '"></i>';
-      els.toggleKey.setAttribute("aria-label", visible ? "Mostrar a chave" : "Ocultar a chave");
-    });
-
-    els.rememberKey.addEventListener("change", function () {
-      if (els.rememberKey.checked && els.apiKey.value.trim()) {
-        storeKey(els.apiKey.value.trim());
-      } else if (!els.rememberKey.checked) {
-        clearStoredKey();
-      }
-    });
-
-    els.keyModeServer.addEventListener("change", function () {
-      updateKeyModeUI();
-      scheduleDraftSave();
-    });
-    els.keyModeOwn.addEventListener("change", function () {
-      updateKeyModeUI();
-      scheduleDraftSave();
     });
 
     els.btnGenerate.addEventListener("click", function () {
@@ -390,53 +333,6 @@
     els.temperaturaValue.textContent = value.toFixed(1).replace(".", ",");
   }
 
-  function updateModelUI() {
-    var custom = els.modelo.value === "custom";
-    els.modeloCustom.hidden = !custom;
-    var model = custom ? els.modeloCustom.value.trim() : els.modelo.value;
-    var reasoning = /^(gpt-5|o[1-9])/i.test(model);
-    els.temperatura.disabled = reasoning;
-    els.temperaturaHint.textContent = reasoning
-      ? "Modelos de raciocínio não aceitam ajuste de criatividade."
-      : "Valores baixos deixam o texto mais previsível; altos, mais variado.";
-    updateTemperatureLabel();
-  }
-
-  function initKeyMode() {
-    var proxyAvailable = window.EP190AI.isProxyAvailable();
-    var saved = null;
-    try {
-      var draft = JSON.parse(localStorage.getItem(STORAGE_DRAFT) || "{}");
-      saved = draft.keyMode;
-    } catch (_) {
-      saved = null;
-    }
-    var mode = saved === "own" ? "own" : saved === "server" ? "server" : proxyAvailable ? "server" : "own";
-    els.keyModeServer.checked = mode === "server";
-    els.keyModeOwn.checked = mode === "own";
-  }
-
-  function getKeyMode() {
-    return els.keyModeOwn.checked ? "own" : "server";
-  }
-
-  function updateKeyModeUI() {
-    var server = getKeyMode() === "server";
-    els.ownKeySection.hidden = server;
-    els.serverModeNote.hidden = !server;
-    if (server) {
-      els.securityNoteText.innerHTML =
-        "<strong>Chave usada no servidor (Netlify).</strong> " +
-        "Sua chave pessoal não é usada. O conteúdo é gerado pela chave compartilhada " +
-        "configurada como OPENAI_API_KEY, com limite de uso por segurança.";
-    } else {
-      els.securityNoteText.innerHTML =
-        "<strong>Chave somente neste navegador.</strong> " +
-        "Ela não passa por nenhum servidor nosso e não é gravada, a menos que você marque “Lembrar”. " +
-        "Para uso institucional em página pública, prefira a chave do servidor.";
-    }
-  }
-
   /* ------------------------------------------------------------------ */
   /* Geração                                                            */
   /* ------------------------------------------------------------------ */
@@ -459,12 +355,10 @@
     try {
       var result;
       if (useDemo) {
-        if (els.rememberKey.checked && els.apiKey.value.trim()) storeKey(els.apiKey.value.trim());
         startProgress(true);
         await delay(700);
         result = { sa: clone(window.EP190_DEMO.sa), warnings: [] };
       } else {
-        if (getKeyMode() === "own" && els.rememberKey.checked) storeKey(els.apiKey.value.trim());
         startProgress(false);
         var input = {
           segmento: els.segmento.value.trim(),
@@ -477,22 +371,13 @@
           capacidadesInformadas: els.capacidadesInformadas.value.trim(),
           estrategia: els.estrategia.value,
         };
-        if (getKeyMode() === "server") {
-          result = await window.EP190AI.generateViaProxy({
-            model: getModel(),
-            temperature: Number(els.temperatura.value),
-            input: input,
-            signal: state.controller.signal,
-          });
-        } else {
-          result = await window.EP190AI.generate({
-            apiKey: els.apiKey.value.trim(),
-            model: getModel(),
-            temperature: Number(els.temperatura.value),
-            input: input,
-            signal: state.controller.signal,
-          });
-        }
+        // Chave e modelo são fixos: sempre usa o proxy do servidor com gpt-4o-mini.
+        result = await window.EP190AI.generateViaProxy({
+          model: "gpt-4o-mini",
+          temperature: Number(els.temperatura.value),
+          input: input,
+          signal: state.controller.signal,
+        });
       }
 
       state.sa = result.sa;
@@ -520,11 +405,6 @@
         : "Situação de aprendizagem gerada. Revise antes de baixar.",
       "success"
     );
-  }
-
-  function getModel() {
-    if (els.modelo.value === "custom") return els.modeloCustom.value.trim();
-    return els.modelo.value;
   }
 
   function setGenerating(on) {
@@ -873,12 +753,10 @@
       [
         "segmento", "curso", "unidadeCurricular", "instrutor", "dataPlano",
         "responsavelValidacao", "dataValidacao", "problematica", "desafio",
-        "contextoAdicional", "capacidadesInformadas", "estrategia", "modelo",
-        "modeloCustom", "temperatura",
+        "contextoAdicional", "capacidadesInformadas", "estrategia", "temperatura",
       ].forEach(function (id) {
         draft[id] = els[id].value;
       });
-      draft.keyMode = getKeyMode();
       localStorage.setItem(STORAGE_DRAFT, JSON.stringify(draft));
     } catch (_) {
       /* localStorage indisponível (modo privado) — ignora */
@@ -895,37 +773,6 @@
       });
     } catch (_) {
       /* draft inválido — ignora */
-    }
-  }
-
-  function restoreKey() {
-    try {
-      var remember = localStorage.getItem(STORAGE_REMEMBER) === "1";
-      var key = localStorage.getItem(STORAGE_KEY);
-      if (remember && key) {
-        els.apiKey.value = key;
-        els.rememberKey.checked = true;
-      }
-    } catch (_) {
-      /* ignora */
-    }
-  }
-
-  function storeKey(key) {
-    try {
-      localStorage.setItem(STORAGE_KEY, key);
-      localStorage.setItem(STORAGE_REMEMBER, "1");
-    } catch (_) {
-      /* ignora */
-    }
-  }
-
-  function clearStoredKey() {
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-      localStorage.removeItem(STORAGE_REMEMBER);
-    } catch (_) {
-      /* ignora */
     }
   }
 

@@ -21,10 +21,7 @@ Requisitos:
 
 > Dica: para testar sem gastar créditos, use **“Testar com exemplo”** na etapa 3. O exemplo é fictício e ocupa todos os campos preenchíveis.
 
-Na etapa 3 você escolhe como gerar:
-
-- **Chave do servidor** (padrão quando o site é servido por http/https): usa a chave compartilhada via Netlify Function. Você não digita chave nenhuma.
-- **Minha própria chave**: a chave vai do seu navegador direto para `api.openai.com`.
+Na etapa 3 não há chave nem modelo para escolher: a geração usa a **chave compartilhada do servidor** (Netlify Function) e o **modelo fixo `gpt-4o-mini`**. A única opção visível é o controle de **criatividade**.
 
 ### Se preferir servir localmente
 
@@ -118,17 +115,16 @@ Como a função é pública, ela impõe por conta própria:
 
 > ⚠️ **Importante:** sem senha, qualquer pessoa com o link ainda pode gerar conteúdo usando a sua cota. O rate limit reduz o risco, mas não o elimina. Se o público for restrito, considere adicionar senha/autenticação.
 
-### Ajuste de modelos permitidos
+### Modelos permitidos no servidor
 
-Edite a lista `ALLOWED_MODELS` em `netlify/functions/generate.js` para liberar/remover modelos.
+A lista `ALLOWED_MODELS` em `netlify/functions/generate.js` é uma trava de segurança; a interface já envia sempre `gpt-4o-mini` (modelo fixo). Edite-a apenas se for trocar o modelo padrão do app.
 
 ---
 
 ## Chave de API e privacidade
 
-- **Modo servidor:** a chave fica em `process.env.OPENAI_API_KEY` na Netlify (criptografada, escopo Functions) e nunca é enviada ao navegador.
-- **Modo chave própria:** a chave vai **do navegador direto para `api.openai.com`** e, por padrão, fica só na memória da página. Se você marcar **“Lembrar neste navegador”**, ela é gravada em `localStorage` em texto puro.
-- **Nunca publique a página em modo “chave própria” com uma chave compartilhada no código.** Para isso existe o modo servidor.
+- A chave fica em `process.env.OPENAI_API_KEY` na Netlify (criptografada, escopo Functions) e **nunca é enviada ao navegador**.
+- O modelo é fixo (`gpt-4o-mini`) e não fica visível nem editável na interface.
 - Use uma chave de projeto com limite de gastos e revogue-a se necessário.
 - Os textos digitados são enviados à OpenAI. Não cole dados pessoais, sensíveis ou confidenciais de alunos/empresas.
 
@@ -136,7 +132,7 @@ Edite a lista `ALLOWED_MODELS` em `netlify/functions/generate.js` para liberar/r
 
 ## Custos
 
-Com `gpt-4o-mini` (padrão), uma geração típica consome cerca de 1,5–2 mil tokens de entrada e 2–3 mil de saída — algo próximo de **US$ 0,002 por situação** (menos de R$ 0,02), conforme a tabela vigente da OpenAI. Modelos maiores custam mais. A tela permite escolher o modelo e informar outro nome.
+Com `gpt-4o-mini` (modelo fixo do app), uma geração típica consome cerca de 1,5–2 mil tokens de entrada e 2–3 mil de saída — algo próximo de **US$ 0,002 por situação** (menos de R$ 0,02), conforme a tabela vigente da OpenAI.
 
 ---
 
